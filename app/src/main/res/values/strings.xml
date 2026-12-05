@@ -1,0 +1,8 @@
+<resources>
+    <string name="app_name">Movera</string>
+    <string name="main_title">Movéra</string>
+    <string name="main_subtitle">Your Cinematic Universe</string>
+    <string name="login">Login</string>
+    <string name="register">Register</string>
+    <string name="copyrights">Movéra © 2026. All Rights Reserved</string>
+</resources>
