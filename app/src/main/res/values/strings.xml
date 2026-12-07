@@ -1,8 +1,62 @@
 <resources>
     <string name="app_name">Movera</string>
+
+    <!-- ===== Identitas (diisi lewat AppConfig.kt / placeholder) ===== -->
     <string name="main_title">Movéra</string>
     <string name="main_subtitle">Your Cinematic Universe</string>
+
+    <!-- ===== Halaman Login ===== -->
     <string name="login">Login</string>
     <string name="register">Register</string>
+    <string name="admin">Admin</string>
     <string name="copyrights">Movéra © 2026. All Rights Reserved</string>
+
+    <!-- ===== Pesan validasi umum ===== -->
+    <string name="valid_all_filled">Semua isian wajib diisi</string>
+    <string name="valid_password_min">Password minimal 6 karakter</string>
+    <string name="valid_password_mismatch">Konfirmasi password tidak sama dengan password</string>
+    <string name="valid_username_taken">Username sudah dipakai pengguna lain</string>
+    <string name="valid_username_not_found">Username tidak terdaftar di database</string>
+    <string name="valid_generic_error">Terjadi kesalahan. Silakan coba lagi.</string>
+    <string name="valid_wrong_password">Password salah, silakan coba lagi</string>
+    <string name="valid_wrong_admin_password">Password admin salah</string>
+    <string name="valid_admin_not_found">Username admin tidak terdaftar di database</string>
+    <string name="valid_no_connection">Tidak ada koneksi internet. Periksa jaringan Anda lalu coba lagi.</string>
+    <string name="valid_server_error">Server menolak permintaan: %1$s</string>
+
+    <!-- ===== Sukses ===== -->
+    <string name="success_registration">Registrasi Berhasil</string>
+    <string name="success_login">Login berhasil. Selamat datang, %1$s!</string>
+    <string name="success_logout">Anda telah keluar. Sampai jumpa!</string>
+    <string name="success_deleted">Berhasil dihapus</string>
+    <string name="success_announcement_created">Pengumuman berhasil disimpan</string>
+
+    <!-- ===== UI Activity Utama ===== -->
+    <string name="hello_user">Hello, %1$s</string>
+    <string name="logout">Logout</string>
+    <string name="announcements_section">PENGUMUMAN &amp; BERITA</string>
+    <string name="no_announcement">Belum ada pengumuman dari admin</string>
+    <string name="shows_section">LIST 100 SERIAL TV</string>
+    <string name="loading_shows">Memuat daftar serial…</string>
+    <string name="error_loading">Gagal memuat data</string>
+    <string name="error_no_internet">Tidak ada koneksi internet. Periksa jaringan Anda.</string>
+    <string name="error_generic">Terjadi kesalahan: %1$s</string>
+    <string name="retry">Coba Lagi</string>
+    <string name="data_source">Data dari TVmaze (api.tvmaze.com)</string>
+
+    <!-- ===== Admin ===== -->
+    <string name="admin_panel_title">Admin Panel</string>
+    <string name="admin_logged_in">Terlogin sebagai %1$s</string>
+    <string name="create_announcement_title">BUAT PENGUMUMAN / BERITA</string>
+    <string name="announcement_input_hint">Judul pengumuman</string>
+    <string name="announcement_body_hint">Isi pengumuman (teks bebas, bisa multi-baris)</string>
+    <string name="save_announcement">Simpan Pengumuman</string>
+    <string name="published_announcements">PENGUMUMAN SUDAH TERBIT</string>
+    <string name="users_registered">PENGGUNA TERDAFTAR</string>
+    <string name="no_user_yet">Belum ada pengguna terdaftar</string>
+    <string name="delete_confirmation_title">KONFIRMASI HAPUS</string>
+    <string name="delete_user_message">Akun pengguna %1$s akan dihapus permanen dan tidak dapat digunakan lagi untuk login. Lanjutkan?</string>
+    <string name="delete_announcement_message">Pengumuman %1$s akan dihapus. Lanjutkan?</string>
+    <string name="delete_btn">Hapus</string>
+    <string name="cancel_btn">Batal</string>
 </resources>
