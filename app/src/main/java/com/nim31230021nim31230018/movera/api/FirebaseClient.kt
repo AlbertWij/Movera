@@ -1,39 +1,45 @@
 package com.nim31230021nim31230018.movera.api
 
-import okhttp3.MediaType.Companion.toMediaType
-import okhttp3.OkHttpClient
-import okhttp3.RequestBody.Companion.toRequestBody
-import okhttp3.logging.HttpLoggingInterceptor
+import android.app.Application
+import com.android.volley.DefaultRetryPolicy
+import com.android.volley.Response
+import com.android.volley.toolbox.JsonObjectRequest
+import com.android.volley.toolbox.StringRequest
+import com.android.volley.toolbox.Volley
+import org.json.JSONObject
+import java.net.SocketTimeoutException
+import java.net.UnknownHostException
+import java.util.concurrent.CountDownLatch
 import java.util.concurrent.TimeUnit
 
 /**
- * Singleton OkHttpClient untuk Firebase Realtime Database REST API.
+ * Client HTTP untuk Firebase Realtime Database REST API berbasis
+ * **Volley**.
  *
  * Firebase RTDB REST (tanpa API key; cukup URL base dari
  * console.project.com) mendukung:
- *   GET  /{path}.json              -> baca data
- *   PUT  /{path}.json             -> tulis data (body JSON)
- *   POST /{path}.json             -> push data baru
- *   DELETE /{path}.json           -> hapus data
+ *   GET    /{path}.json   -> baca data
+ *   PUT    /{path}.json   -> tulis data (body JSON)
+ *   DELETE /{path}.json   -> hapus data
+ *
+ * Semua fungsi di kelas ini bersifat **blok** (menggunakan
+ * CountDownLatch) sehingga harus dipanggil dari coroutine
+ * `Dispatchers.IO` atau worker thread. Jangan dari main thread.
  *
  * Lihat dokumentasi:
  *   https://firebase.google.com/docs/database/rest
  */
 object FirebaseClient {
 
-    val client: OkHttpClient by lazy {
-        val logging = HttpLoggingInterceptor().apply {
-            level = HttpLoggingInterceptor.Level.BODY
-        }
-        OkHttpClient.Builder()
-            .addInterceptor(logging)
-            .connectTimeout(15, TimeUnit.SECONDS)
-            .readTimeout(30, TimeUnit.SECONDS)
-            .writeTimeout(30, TimeUnit.SECONDS)
-            .build()
+    private var queue: com.android.volley.RequestQueue? = null
+
+    /** Dipanggil dari [MoveraApp]. */
+    fun init(app: Application) {
+        queue = Volley.newRequestQueue(app)
     }
 
-    private val JSON = "application/json; charset=utf-8".toMediaType()
+    private fun q(): com.android.volley.RequestQueue =
+        queue ?: throw IllegalStateException("FirebaseClient belum diinisialisasi. Panggil MoveraApp.onCreate() dulu.")
 
     /** URL base Firebase (harus di-set lewat Api.kt, bukan kosong). */
     val baseUrl: String = Api.FIREBASE_URL.trimEnd('/')
@@ -46,7 +52,18 @@ object FirebaseClient {
         return try {
             block()
         } catch (e: Exception) {
-            throw FirebaseException(e, "Gagal koneksi ke server ($name): ${rootMsg(e)}")
+            val root = rootMsg(e)
+            throw FirebaseException(
+                cause = e,
+                message = when (e) {
+                    is UnknownHostException ->
+                        "Tidak ada koneksi internet (server tidak ditemukan). $root"
+                    is SocketTimeoutException ->
+                        "Koneksi ke server lambat / timeout. $root"
+                    is FirebaseException -> e.message ?: "Gagal koneksi ke server ($name)"
+                    else -> "Gagal koneksi ke server ($name): $root"
+                }
+            )
         }
     }
 
@@ -56,43 +73,129 @@ object FirebaseClient {
         return m.message ?: m::class.simpleName ?: "terjadi kesalahan"
     }
 
-    // ---------- primitive operations ----------
+    // ---------- blocking primitives ----------
 
+    /** Baca sebuah node Firebase. Mengembalikan string JSON (atau "null"). */
     fun get(path: String): String {
         val url = "$baseUrl/$path.json"
-        val req = okhttp3.Request.Builder().url(url).get().build()
-        val resp = client.newCall(req).execute()
-        val body = resp.body?.string() ?: ""
-        if (!resp.isSuccessful) throw FirebaseException(
-            IllegalStateException("HTTP ${resp.code} $url"),
-            "Server menolak ($resp.code). Cek URL Firebase di Api.kt atau aturan database."
-        )
-        return body
+        val latch = CountDownLatch(1)
+        var response: String? = null
+        var errorMessage: String? = null
+        var httpCode = 0
+
+        val req = StringRequest(
+            com.android.volley.Request.Method.GET,
+            url,
+            Response.Listener { resp ->
+                response = resp
+                httpCode = 200
+                latch.countDown()
+            },
+            Response.ErrorListener { err ->
+                // Firebase mengembalikan 404 + body "null" saat node kosong;
+                // dianggap valid (kosong).
+                httpCode = err.networkResponse?.statusCode ?: 0
+                if (httpCode == 404) {
+                    response = "null"
+                } else {
+                    errorMessage = err.message ?: "HTTP $httpCode"
+                }
+                latch.countDown()
+            }
+        ).apply {
+            retryPolicy = DefaultRetryPolicy(30_000, 0, 1f)
+        }
+        q().add(req)
+
+        val ok = latch.await(35, TimeUnit.SECONDS)
+        if (!ok) throw SocketTimeoutException("Firebase GET timeout: $url")
+        if (errorMessage != null)
+            throw FirebaseException(
+                message = "Server menolak ($httpCode). Cek URL Firebase di Api.kt atau aturan database. Detail: $errorMessage"
+            )
+        return response ?: "null"
     }
 
+    /**
+     * Tulis node Firebase. [json] harus berupa string JSON valid
+     * (mis. hasil `Gson().toJson(obj)`).
+     */
     fun put(path: String, json: String) {
         val url = "$baseUrl/$path.json"
-        val body = json.toRequestBody(JSON)
-        val req = okhttp3.Request.Builder().url(url).put(body).build()
-        val resp = client.newCall(req).execute()
-        if (!resp.isSuccessful) {
-            val err = resp.body?.string() ?: ""
+        val latch = CountDownLatch(1)
+        var response: String? = null
+        var errorMessage: String? = null
+        var httpCode = 0
+
+        // Pakai JSONObjectRequest karena StringRequest tidak punya
+        // overload dengan body byte[] di Volley 1.2.x
+        val body = JSONObject(json)
+        val req = JsonObjectRequest(
+            com.android.volley.Request.Method.PUT,
+            url,
+            body,
+            Response.Listener { resp ->
+                response = resp.toString()
+                httpCode = 200
+                latch.countDown()
+            },
+            Response.ErrorListener { err ->
+                httpCode = err.networkResponse?.statusCode ?: 0
+                errorMessage = err.message ?: "HTTP $httpCode"
+                latch.countDown()
+            }
+        ).apply {
+            retryPolicy = DefaultRetryPolicy(30_000, 0, 1f)
+        }
+        q().add(req)
+
+        val ok = latch.await(35, TimeUnit.SECONDS)
+        if (!ok) throw SocketTimeoutException("Firebase PUT timeout: $url")
+        if (httpCode != 200) {
             throw FirebaseException(
-                IllegalStateException("HTTP ${resp.code}: $err"),
-                "Gagal menyimpan data: ${err.take(160)}"
+                message = "Gagal menyimpan data: ${errorMessage ?: "HTTP $httpCode"} (body: ${response?.take(160) ?: "-"})"
             )
         }
     }
 
+    /** Hapus sebuah node Firebase. */
     fun delete(path: String) {
         val url = "$baseUrl/$path.json"
-        val req = okhttp3.Request.Builder().url(url).delete().build()
-        val resp = client.newCall(req).execute()
-        if (!resp.isSuccessful) {
-            val err = resp.body?.string() ?: ""
+        val latch = CountDownLatch(1)
+        var response: String? = null
+        var errorMessage: String? = null
+        var httpCode = 0
+
+        val req = JsonObjectRequest(
+            com.android.volley.Request.Method.DELETE,
+            url,
+            null,
+            Response.Listener { resp ->
+                response = resp.toString()
+                httpCode = 200
+                latch.countDown()
+            },
+            Response.ErrorListener { err ->
+                httpCode = err.networkResponse?.statusCode ?: 0
+                if (httpCode == 404) {
+                    // Node tidak ada = sudah terhapus
+                    httpCode = 200
+                    response = "null"
+                } else {
+                    errorMessage = err.message ?: "HTTP $httpCode"
+                }
+                latch.countDown()
+            }
+        ).apply {
+            retryPolicy = DefaultRetryPolicy(30_000, 0, 1f)
+        }
+        q().add(req)
+
+        val ok = latch.await(35, TimeUnit.SECONDS)
+        if (!ok) throw SocketTimeoutException("Firebase DELETE timeout: $url")
+        if (errorMessage != null) {
             throw FirebaseException(
-                IllegalStateException("HTTP ${resp.code}: $err"),
-                "Gagal menghapus data: ${err.take(160)}"
+                message = "Gagal menghapus data: $errorMessage (body: ${response?.take(160) ?: "-"})"
             )
         }
     }

@@ -7,7 +7,8 @@ import com.nim31230021nim31230018.movera.model.Admin
 import com.nim31230021nim31230018.movera.model.User
 
 /**
- * Data layer untuk Firebase Realtime Database via REST API.
+ * Data layer untuk Firebase Realtime Database via REST API
+ * (berbasis Volley, bukan OkHttp).
  *
  * Struktur database (dijelaskan juga di laporan):
  *

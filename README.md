@@ -111,9 +111,8 @@ com.nim31230021nim31230018.movera/
 │   └── UserAdapter.kt              // Adapter list pengguna (admin)
 ├── api/
 │   ├── Api.kt                      // Konstanta URL Firebase & TVMaze
-│   ├── TvmazeApi.kt                // Retrofit interface
-│   ├── TvmazeClient.kt             // Wrapper Retrofit + pagination
-│   ├── FirebaseClient.kt           // OkHttp client + exception
+│   ├── TvmazeClient.kt             // Volley client + pagination (sync/blocking)
+│   ├── FirebaseClient.kt           // Volley client + exception (sync/blocking)
 │   └── FirebaseRepository.kt       // CRUD Firebase REST
 └── model/
     ├── User.kt
@@ -126,13 +125,17 @@ com.nim31230021nim31230018.movera/
 
 - `androidx.appcompat`, `androidx.core`, `material`, `constraintlayout`
 - `androidx.recyclerview` (RecyclerView)
-- `retrofit2 + converter-gson` (HTTP client untuk TVMaze)
-- `okhttp3 + logging-interceptor` (HTTP client untuk Firebase REST)
-- `kotlinx-coroutines-android` (konkurensi suspend)
-- `coil` (image loader untuk poster)
+- `com.android.volley:volley` (HTTP client untuk TVMaze & Firebase REST)
+- `com.google.code.gson:gson` (parsing JSON manual untuk Firebase)
+- `kotlinx-coroutines-android` (konkurensi suspend untuk Activity)
+- `coil` (image loader untuk poster serial)
 
 ## Catatan
 
+- Semua panggilan HTTP (Volley) bersifat **blocking** di dalam
+  coroutine `Dispatchers.IO`. Jangan panggil dari main thread.
+- `MoveraApp` (class `Application`) menginisialisasi `RequestQueue`
+  Volley untuk semua Activity.
 - `FirebaseException` dibungkus untuk semua operasi Firebase
   sehingga pesan error yang ditampilkan di UI selalu ramah
   ("Gagal koneksi ke server…", "Server menolak…").

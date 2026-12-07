@@ -189,7 +189,7 @@ class main : AppCompatActivity() {
         lifecycleScope.launch {
             try {
                 val list = withContext(Dispatchers.IO) {
-                    TvmazeClient.fetchShows(Api.LIST_SIZE)
+                    TvmazeClient.fetchShowsSync(Api.LIST_SIZE)
                 }
                 showItems.clear()
                 showItems.addAll(list)
@@ -210,8 +210,6 @@ class main : AppCompatActivity() {
                 val detail = when {
                     e is java.io.IOException ->
                         getString(R.string.error_no_internet)
-                    e is com.google.gson.JsonSyntaxException ->
-                        "Format data dari server tidak dikenali"
                     else ->
                         getString(R.string.error_generic, e.message ?: "kesalahan tak dikenal")
                 }
