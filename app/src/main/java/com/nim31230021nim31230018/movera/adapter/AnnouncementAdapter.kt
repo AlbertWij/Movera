@@ -8,12 +8,6 @@ import androidx.recyclerview.widget.RecyclerView
 import com.nim31230021nim31230018.movera.R
 import com.nim31230021nim31230018.movera.model.Announcement
 
-/**
- * Adapter untuk list pengumuman di Activity Utama.
- * Menampilkan: judul, isi (max 4 baris), tanggal.
- * Sudah diurutkan dari yang terbaru (disejajarkan dengan
- * createdAt DESC di [com.nim31230021nim31230018.movera.api.FirebaseRepository.getAnnouncements]).
- */
 class AnnouncementAdapter(
     private val items: List<Announcement>
 ) : RecyclerView.Adapter<AnnouncementAdapter.VH>() {

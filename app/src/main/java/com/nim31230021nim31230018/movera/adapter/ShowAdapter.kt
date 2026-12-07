@@ -10,11 +10,6 @@ import coil.load
 import com.nim31230021nim31230018.movera.R
 import com.nim31230021nim31230018.movera.model.Show
 
-/**
- * Adapter untuk list 100 serial di Activity Utama.
- * Setiap item menampilkan: poster, judul, tahun rilis, rating.
- * Poster dimuat via Coil (library image loader ringan).
- */
 class ShowAdapter(
     private val items: List<Show>
 ) : RecyclerView.Adapter<ShowAdapter.VH>() {
@@ -37,7 +32,6 @@ class ShowAdapter(
         val s = items[position]
         holder.tvTitle.text = s.name.ifBlank { "—" }
 
-        // Tahun rilis
         val year = s.releaseYear()
         if (year != null) {
             holder.tvYear.text = year
@@ -45,7 +39,6 @@ class ShowAdapter(
             holder.tvYear.text = "Tahun tidak diketahui"
         }
 
-        // Status (Running / Ended / To Be Determined)
         val status = s.status?.let {
             when (it) {
                 "Running" -> "Masih tayang"
@@ -55,7 +48,6 @@ class ShowAdapter(
         } ?: "Status tidak diketahui"
         holder.tvStatus.text = status
 
-        // Rating
         val avg = s.ratingAverage()
         if (avg != null) {
             holder.tvRating.text = String.format("%.1f", avg)
@@ -63,7 +55,6 @@ class ShowAdapter(
             holder.tvRating.text = "—"
         }
 
-        // Poster
         val url = s.imageUrl()
         if (url.isNullOrBlank()) {
             holder.ivPoster.setImageResource(R.drawable.poster_placeholder)

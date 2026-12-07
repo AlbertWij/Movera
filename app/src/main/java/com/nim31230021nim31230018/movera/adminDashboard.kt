@@ -28,18 +28,6 @@ import java.util.Date
 import java.util.Locale
 import java.util.UUID
 
-/**
- * Halaman dashboard untuk admin.
- *
- * Persyaratan yang diimplementasikan:
- *  - Menampilkan list nama & username seluruh pengguna terdaftar
- *  - Tombol Logout (hapus sesi, kembali ke Login, tidak bisa Back)
- *  - Buat pengumuman (judul + isi; tanggal tersimpan otomatis)
- *  - Hapus pengumuman dengan dialog konfirmasi
- *  - Hapus akun pengguna dengan dialog konfirmasi
- *  - Perubahan langsung tampil di Activity Utama pengguna
- *    (mengambil data dari Firebase yang sama)
- */
 class adminDashboard : AppCompatActivity() {
 
     private lateinit var userAdapter: UserAdapter
@@ -59,7 +47,6 @@ class adminDashboard : AppCompatActivity() {
             insets
         }
 
-        // Cek sesi admin
         if (!SessionManager.isAdmin(this)) {
             goLoginAdminAndFinish()
             return
@@ -72,8 +59,6 @@ class adminDashboard : AppCompatActivity() {
         setupAnnouncementList()
         wireButtons()
     }
-
-    // ============ USERS ============
 
     private fun setupUserList() {
         userAdapter = UserAdapter(userItems) { user ->
@@ -137,8 +122,6 @@ class adminDashboard : AppCompatActivity() {
             }
         }
     }
-
-    // ============ ANNOUNCEMENTS ============
 
     private fun setupAnnouncementList() {
         announcementAdapter = AnnouncementAdminAdapter(announcementItems) { ann ->
@@ -205,8 +188,6 @@ class adminDashboard : AppCompatActivity() {
         }
     }
 
-    // ============ BUBBLE ============
-
     private fun wireButtons() {
         findViewById<Button>(R.id.btnCreateAnnouncement).setOnClickListener { onCreateAnnouncement() }
         findViewById<Button>(R.id.btnLogout).setOnClickListener { onLogout() }
@@ -266,10 +247,6 @@ class adminDashboard : AppCompatActivity() {
         goLoginAdminAndFinish()
     }
 
-    /**
-     * Setelah logout, admin tidak bisa kembali ke halaman ini lewat
-     * tombol Back ( sesi sudah dihapus & task diganti).
-     */
     private fun goLoginAdminAndFinish() {
         val intent = Intent(this, loginAdmin::class.java)
         intent.flags = Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TASK

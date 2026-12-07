@@ -9,10 +9,6 @@ import androidx.recyclerview.widget.RecyclerView
 import com.nim31230021nim31230018.movera.R
 import com.nim31230021nim31230018.movera.model.Announcement
 
-/**
- * Adapter untuk list pengumuman di halaman admin.
- * Setiap item memiliki tombol "Hapus" yang memanggil [onDelete].
- */
 class AnnouncementAdminAdapter(
     private val items: List<Announcement>,
     private val onDelete: (Announcement) -> Unit

@@ -26,16 +26,6 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 
-/**
- * Activity Utama (role pengguna).
- *
- * Persyaratan yang diimplementasikan:
- *  (a) Kiri atas: "Hello, [nama lengkap pengguna]"
- *  (b) Kanan atas: tombol Logout -> kembali ke Login, tidak bisa Back
- *  (c) List pengumuman/berita dari admin (judul, isi, tanggal) urut terbaru
- *  (d) List 100 film/serial via RecyclerView (poster, judul, tahun, rating)
- *  (e) Indikator loading + pesan error yang jelas (mis. tidak ada koneksi)
- */
 class main : AppCompatActivity() {
 
     private lateinit var tvHello: TextView
@@ -67,7 +57,6 @@ class main : AppCompatActivity() {
             insets
         }
 
-        // (a) Cek sesi pengguna; kalau tidak ada -> balik ke Login
         if (!SessionManager.requireUser(this)) {
             goLoginAndFinish()
             return
@@ -97,7 +86,6 @@ class main : AppCompatActivity() {
         errorIndicator = findViewById(R.id.errorIndicator)
     }
 
-    /** (a) kiri atas: "Hello, [nama lengkap pengguna]" */
     private fun fillToolbar() {
         val nama = SessionManager.userName(this) ?: "Pengguna"
         tvHello.text = getString(R.string.hello_user, nama)
@@ -106,19 +94,16 @@ class main : AppCompatActivity() {
     }
 
     private fun setupLists() {
-        // List pengumuman
         annAdapter = AnnouncementAdapter(announcements)
         rvAnnouncements.layoutManager = LinearLayoutManager(this)
         rvAnnouncements.adapter = annAdapter
 
-        // List serial
         showAdapter = ShowAdapter(showItems)
         rvShows.layoutManager = LinearLayoutManager(this)
         rvShows.adapter = showAdapter
     }
 
     private fun wireButtons() {
-        // (b) tombol logout
         btnLogout.setOnClickListener { onLogout() }
         findViewById<Button>(R.id.btnRetry).setOnClickListener {
             showIndicator(true)
@@ -144,10 +129,6 @@ class main : AppCompatActivity() {
             .show()
     }
 
-    /**
-     * Setelah logout, pengguna tidak bisa kembali ke Activity Utama
-     * dengan tombol Back karena sesi sudah dihapus & task di-cleared.
-     */
     private fun goLoginAndFinish() {
         val intent = Intent(this, login::class.java)
         intent.flags = Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TASK
@@ -155,7 +136,6 @@ class main : AppCompatActivity() {
         finish()
     }
 
-    /** (c) muat pengumuman/berita dari admin (urut terbaru) */
     private fun loadAnnouncements() {
         lifecycleScope.launch {
             try {
@@ -177,10 +157,6 @@ class main : AppCompatActivity() {
         }
     }
 
-    /**
-     * (d) Muat 100 serial dari TVMaze API.
-     * (e) Indikator loading & pesan error yang jelas.
-     */
     private fun loadShows() {
         showIndicator(true)
         errorIndicator.visibility = View.GONE
@@ -206,7 +182,6 @@ class main : AppCompatActivity() {
                 errorIndicator.visibility = View.VISIBLE
                 tvErrorMsg.text = getString(R.string.error_loading)
 
-                // Pesan berbeda berdasarkan jenis error
                 val detail = when {
                     e is java.io.IOException ->
                         getString(R.string.error_no_internet)

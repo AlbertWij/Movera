@@ -9,10 +9,6 @@ import androidx.recyclerview.widget.RecyclerView
 import com.nim31230021nim31230018.movera.R
 import com.nim31230021nim31230018.movera.model.User
 
-/**
- * Adapter untuk list pengguna terdaftar di halaman admin.
- * Setiap item menampilkan nama & username, plus tombol "Hapus".
- */
 class UserAdapter(
     private val items: List<User>,
     private val onDelete: (User) -> Unit

@@ -19,19 +19,6 @@ import kotlinx.coroutines.Job
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 
-/**
- * Halaman Login Admin.
- *
- * Persyaratan yang diimplementasikan:
- *  - Isian username & password admin + validasi
- *  - Akun admin tidak memerlukan registrasi (sudah disimpan di DB sejak awal)
- *  - Setelah sukses -> [adminDashboard]
- *
- * Kredensial admin (wajib dicantumkan di laporan):
- *  username = "admin"
- *  password = "admin123"
- *  (seed manual ke Firebase, lihat Api.kt)
- */
 class loginAdmin : AppCompatActivity() {
 
     private lateinit var etUsername: EditText
@@ -53,8 +40,8 @@ class loginAdmin : AppCompatActivity() {
         etPassword = findViewById(R.id.etPassword)
         tvValidation = findViewById(R.id.tvValidation)
 
-        findViewById<TextView>(R.id.student_name).text = AppConfig.STUDENT_NAME
-        findViewById<TextView>(R.id.student_nim).text = "NIM: ${AppConfig.STUDENT_NIM}"
+        findViewById<TextView>(R.id.student_name).text = AppConfig.STUDENTS
+        findViewById<TextView>(R.id.student_nim).text = "NIM: ${AppConfig.NIMS}"
 
         findViewById<Button>(R.id.btnLogin).setOnClickListener { onLogin() }
         findViewById<Button>(R.id.btnBack).setOnClickListener { finish() }

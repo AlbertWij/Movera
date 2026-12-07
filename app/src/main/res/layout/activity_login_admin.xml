@@ -41,7 +41,6 @@
 
             <!-- ===== Identitas mahasiswa ===== -->
             <TextView
-                android:id="@+id/student_label"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="16dp"
@@ -57,7 +56,7 @@
                 android:layout_height="wrap_content"
                 android:fontFamily="@font/poppins_semibold"
                 android:gravity="center"
-                android:text="Nama Mahasiswa"
+                android:text="Albert dan Albert Wendy"
                 android:textColor="#EDEAF4"
                 android:textSize="15sp" />
 
@@ -67,7 +66,7 @@
                 android:layout_height="wrap_content"
                 android:fontFamily="@font/poppins_medium_italic"
                 android:gravity="center"
-                android:text="NIM: 31230021/21-31230018"
+                android:text="NIM: 31230021 dan 31230018"
                 android:textColor="#9D9AB5"
                 android:textSize="12sp" />
 

@@ -19,16 +19,6 @@ import kotlinx.coroutines.Job
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 
-/**
- * Halaman Login (role pengguna).
- *
- * Persyaratan yang diimplementasikan:
- *  - Menampilkan nama & NIM mahasiswa (ketentuan umum)
- *  - Mencantumkan sumber data API ("Data dari TVmaze")
- *  - Tombol "Register" -> [register]
- *  - Tombol "Admin" -> [loginAdmin]
- *  - Validasi berbeda untuk: isian kosong, username tidak terdaftar, password salah
- */
 class login : AppCompatActivity() {
 
     private lateinit var etUsername: EditText
@@ -52,7 +42,6 @@ class login : AppCompatActivity() {
         fillStudentInfo()
         wireButtons()
 
-        // Jika masih ada sesi pengguna aktif, lewati ke Activity Utama.
         if (SessionManager.isUser(this)) {
             startMainAndFinish()
         }
@@ -66,8 +55,8 @@ class login : AppCompatActivity() {
     }
 
     private fun fillStudentInfo() {
-        findViewById<TextView>(R.id.student_name).text = AppConfig.STUDENT_NAME
-        findViewById<TextView>(R.id.student_nim).text = "NIM: ${AppConfig.STUDENT_NIM}"
+        findViewById<TextView>(R.id.student_name).text = AppConfig.STUDENTS
+        findViewById<TextView>(R.id.student_nim).text = "NIM: ${AppConfig.NIMS}"
     }
 
     private fun wireButtons() {
@@ -90,20 +79,12 @@ class login : AppCompatActivity() {
         tvValidation.visibility = View.GONE
     }
 
-    /**
-     * Alur login:
-     *  1) Validasi kelengkapan isian -> pesan berbeda tiap kondisi
-     *  2) Panggil Firebase (dispatch di IO) -> pesan berbeda untuk
-     *     username tidak terdaftar vs password salah vs koneksi gagal
-     *  3) Simpan sesi lalu masuk ke Activity Utama
-     */
     private fun onLogin() {
         hideValidation()
 
         val username = etUsername.text.toString().trim()
         val password = etPassword.text.toString()
 
-        // (a) isian tidak lengkap -> pesan spesifik
         if (username.isEmpty()) {
             showValidation("Username tidak boleh kosong")
             etUsername.requestFocus()
@@ -115,7 +96,6 @@ class login : AppCompatActivity() {
             return
         }
 
-        // (b) panggil Firebase; pesan berbeda tiap error
         val btn = btnLogin
         btn.isEnabled = false
         loginJob = CoroutineScope(Dispatchers.Main).launch {
